@@ -13,6 +13,24 @@
 
 ---
 
+## 🚀 开源一键直接部署（零构建 · 免命令行 · 30 秒拥有独立网址）
+
+本仓库采用 **MIT 开源协议**，已内置 `vercel.json`、`netlify.toml`、`_headers` 零配置部署文件，无需安装 Node.js 或任何构建工具，任选下方平台点击即可一键部署属于你自己的在线版：
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchenshang1225%2Fshiguangciyu)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/chenshang1225/shiguangciyu)
+[![Deploy to Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-一键导入部署-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github)
+
+| 部署方式 | 操作步骤 | 适用场景 |
+|---|---|---|
+| **Vercel 一键部署** | 点击上方 **Deploy with Vercel** → 登录 GitHub → 点 Create（无需填构建命令） | 最快 30 秒生成独立 `.vercel.app` 网址，后续可自由改网页 |
+| **Netlify 一键部署** | 点击上方 **Deploy to Netlify** → 连接 GitHub → 点 Save & Deploy | 自动读取 `netlify.toml`，手机端访问稳定 |
+| **Cloudflare Pages** | Fork 本仓库 → 登录 Cloudflare Pages → 导入 `shiguangciyu`（构建命令留空，输出目录填 `/`） | 全球 CDN 加速，无限带宽，国内手机直连通常更顺畅 |
+| **GitHub Pages** | 点右上角 **Fork** → 进入你仓库的 `Settings → Pages` → Branch 选 `main` / `/ (root)` → Save | 全免费、零第三方平台账号 |
+| **免部署直接本地玩** | 下载 [index.html](https://raw.githubusercontent.com/chenshang1225/shiguangciyu/main/index.html)（右键另存为）→ 双击用浏览器打开 | 断网离线也能 100% 运行 |
+
+---
+
 ## 📱 手机豆包游玩 & SGCY 存档码云端记忆同步用法
 
 由于单文件网页的默认进度保存在当前浏览器的 `localStorage` 里，换手机、清缓存或在微信/豆包内置浏览器打开时容易丢进度。现在只需通过「学习档案」里的 **SGCY 存档码** 即可零门槛打通 **手机网页 + 豆包云端记忆**：
