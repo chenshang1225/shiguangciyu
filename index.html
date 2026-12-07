@@ -499,6 +499,40 @@ ul{margin:0;padding:0;list-style:none}
 .sgcy-input:focus{border-color:var(--navy);background:#fff}
 .sgcy-panel-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .sgcy-code-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f5f9fd;border:1px dashed var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--navy);word-break:break-all;user-select:all;max-height:84px;overflow:auto}
+/* ========== 错题本弹窗 ========== */
+.wb-mask{position:fixed;inset:0;background:rgba(19,30,45,.46);backdrop-filter:blur(6px);z-index:85;display:flex;align-items:center;justify-content:center;padding:18px}
+.wb-dialog{width:min(680px,100%);max-height:min(82vh,760px);background:var(--card);border-radius:24px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.wb-head{padding:20px 24px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line-soft)}
+.wb-head h3{font-size:18px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.wb-cnt{font-size:12px;font-weight:500;color:var(--navy);background:var(--chip);padding:2px 10px;border-radius:999px}
+.wb-close{width:34px;height:34px;border-radius:10px;background:var(--chip);color:var(--ink2);font-size:18px;display:grid;place-items:center}
+.wb-close:hover{background:#e2ecf7;color:var(--ink)}
+.wb-bar{padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line-soft);background:#f9fbfd}
+.wb-bar .btn{height:36px;padding:0 14px;font-size:12.5px;border-radius:11px}
+.wb-bar .wb-danger{margin-left:auto;color:var(--bad);background:#fdf3f2;border:1px solid #f2d5d3}
+.wb-bar .wb-danger:hover{background:#fae5e3}
+.wb-list{flex:1;overflow-y:auto;padding:14px 24px 22px;display:flex;flex-direction:column;gap:10px}
+.wb-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:14px;background:#f7fafd;border:1px solid var(--line-soft)}
+.wb-item-main{min-width:0;flex:1}
+.wb-word-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wb-word{font-family:var(--serif);font-size:18px;font-weight:700;color:#20344a}
+.wb-ph{font-size:12px;color:var(--ink3)}
+.wb-bk{font-size:10.5px;color:var(--navy);background:#eaf1fa;padding:1px 7px;border-radius:999px}
+.wb-zh{font-size:13px;color:var(--ink2);margin-top:3px;word-break:break-word}
+.wb-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.wb-speak{width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--navy);display:grid;place-items:center}
+.wb-speak:hover{border-color:var(--navy);background:#eef4fb}
+.wb-rm{height:32px;padding:0 11px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--ok);font-size:12px;font-weight:500}
+.wb-rm:hover{background:#edf7f2;border-color:#b8decb}
+.wb-empty{padding:44px 16px;text-align:center;color:var(--ink2)}
+.wb-empty p{margin-top:8px;font-size:13px;color:var(--ink3)}
+.wb-mode-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:#fdf3f2;border:1px solid #f2d5d3;color:var(--bad);font-size:12px;font-weight:500}
+@media (max-width:600px){
+  .wb-head,.wb-bar,.wb-list{padding-left:16px;padding-right:16px}
+  .wb-bar .wb-danger{margin-left:0}
+  .wb-item{flex-direction:column;align-items:flex-start}
+  .wb-acts{width:100%;justify-content:flex-end}
+}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ========== 响应式 ========== */
@@ -721,6 +755,7 @@ ul{margin:0;padding:0;list-style:none}
 </div>
 <div class="tabbar" id="tabbar"></div>
 <div class="toast" id="toast"></div>
+<div id="wrongModalRoot"></div>
 
 <script>
 /* =========================================================
@@ -1032,6 +1067,8 @@ const defaultState = () => ({
   total: 0,
   cardToday: 0,
   wrongList: [],
+  reviewed: 0,
+  sessionMode: 'normal',
   dress: 'cream',
   read: {},
   session: null,
@@ -1096,6 +1133,7 @@ function encodeSgcyCode(){
     total: S.total,
     cardToday: S.cardToday,
     wrongList: Array.isArray(S.wrongList) ? S.wrongList : [],
+    reviewed: Number.isFinite(Number(S.reviewed)) ? Number(S.reviewed) : 0,
     dress: S.dress,
     read: S.read && typeof S.read === 'object' ? S.read : {},
     storyId: S.storyId,
@@ -1119,7 +1157,7 @@ function decodeSgcyCode(raw){
 function applySgcyState(data){
   const base = defaultState();
   const next = Object.assign({}, base);
-  const numKeys = ['coins','cards','hunger','mood','learned','todayNew','target','minutes','todayMinutes','correct','total','cardToday','line','chIdx'];
+  const numKeys = ['coins','cards','hunger','mood','learned','todayNew','target','minutes','todayMinutes','correct','total','cardToday','reviewed','line','chIdx'];
   for(const k of numKeys){
     if(data[k] !== undefined && Number.isFinite(Number(data[k]))) next[k] = Number(data[k]);
   }
@@ -1135,6 +1173,7 @@ function applySgcyState(data){
   }
   if(typeof data.showChapters === 'boolean') next.showChapters = data.showChapters;
   next.session = null;
+  next.sessionMode = 'normal';
   next.qi = 0;
   next.picked = null;
   next.answer = null;
@@ -1176,7 +1215,96 @@ function newSession(n=20){
     return { vi: idx.get(v[0]+'|'+v[2]) ?? 0, opts, ans: opts.indexOf(v[2]) };
   });
 }
-function wordOf(item){ const b = pool(); return b[item.vi] || b[0]; }
+function escHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function findWordEntry(word){
+  const key = String(word || '').trim().toLowerCase();
+  const order = [S.book, ...Object.keys(BOOKS).filter(k => k !== S.book)];
+  for(const bk of order){
+    const b = BOOKS[bk];
+    if(!b || !Array.isArray(b.words)) continue;
+    const hit = b.words.find(v => String(v[0] || '').toLowerCase() === key);
+    if(hit) return { entry: hit, bookKey: bk, bookName: b.name };
+  }
+  return { entry: [String(word || ''), '', '（外部同步或自定义错词，可在豆包中抽查释义）'], bookKey: '', bookName: '外部同步' };
+}
+function wordOf(item){
+  if(item && Array.isArray(item.w)) return item.w;
+  const b = pool();
+  return b[item.vi] || b[0];
+}
+function newWrongSession(){
+  const allMeanings = [];
+  for(const b of Object.values(BOOKS)){
+    if(b && Array.isArray(b.words)){
+      for(const v of b.words) if(v[2]) allMeanings.push(v[2]);
+    }
+  }
+  const items = [];
+  for(const w of shuffle(S.wrongList)){
+    const found = findWordEntry(w);
+    if(!found.bookKey) continue; // skip external words without built-in dictionary meaning
+    const v = found.entry;
+    const others = shuffle(allMeanings.filter(m => m !== v[2])).slice(0, 3);
+    const opts = shuffle([v[2], ...others]);
+    items.push({ w: v, opts, ans: opts.indexOf(v[2]) });
+  }
+  return items;
+}
+
+let wrongModalOpen = false;
+let wrongClearArmed = false;
+
+function renderWrongModal(){
+  const root = document.getElementById('wrongModalRoot');
+  if(!root) return;
+  if(!wrongModalOpen){ root.innerHTML = ''; return; }
+  const list = Array.isArray(S.wrongList) ? S.wrongList : [];
+  const quizzableCount = list.filter(w => Boolean(findWordEntry(w).bookKey)).length;
+  const rows = list.slice().reverse().map(w => {
+    const info = findWordEntry(w);
+    const e = info.entry;
+    const safeWord = escHtml(e[0]);
+    const safeRaw = escHtml(w);
+    return `<div class="wb-item">
+      <div class="wb-item-main">
+        <div class="wb-word-line">
+          <span class="wb-word">${safeWord}</span>
+          ${e[1] ? `<span class="wb-ph">${escHtml(e[1])}</span>` : ''}
+          <span class="wb-bk">${escHtml(info.bookName)}</span>
+        </div>
+        <p class="wb-zh">${escHtml(e[2])}</p>
+      </div>
+      <div class="wb-acts">
+        <button class="wb-speak" data-act="speak" data-word="${safeWord}" title="朗读" aria-label="朗读">${icon('sound', 16)}</button>
+        <button class="wb-rm" data-act="rmWrong" data-word="${safeRaw}">已掌握 ✓</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  root.innerHTML = `<div class="wb-mask" data-act="closeWrongMask">
+    <div class="wb-dialog" role="dialog" aria-modal="true" aria-label="错题本">
+      <div class="wb-head">
+        <h3>错题本 <span class="wb-cnt">共 ${list.length} 词</span></h3>
+        <button class="wb-close" data-act="closeWrong" aria-label="关闭">×</button>
+      </div>
+      <div class="wb-bar">
+        <button class="btn primary" data-act="studyWrong" ${quizzableCount ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>专项重刷错题（${quizzableCount} 词）</button>
+        <button class="btn" data-act="wrongToSgcy">同步给豆包抽查</button>
+        ${list.length ? `<button class="btn wb-danger" data-act="clearWrong">${wrongClearArmed ? '再次点击确认清空' : '清空错题本'}</button>` : ''}
+      </div>
+      <div class="wb-list">
+        ${list.length ? rows : `<div class="wb-empty">
+          <div style="font-size:28px">✨</div>
+          <p>错题本目前是空的，继续保持！</p>
+          <p>在自习室选错的词会自动记入这里；再次答对后会自动移出错题本。</p>
+          <button class="btn primary" style="margin-top:16px;height:38px" data-act="wrongGoStudy">去自习室背词</button>
+        </div>`}
+      </div>
+    </div>
+  </div>`;
+}
 
 /* ---------- 图标 ---------- */
 const ICON = {
@@ -1329,7 +1457,7 @@ function viewStudy(){
       <div class="v3-study-main">
         <div class="study-head">
           <button class="back" data-act="go" data-view="home">‹ 返回</button>
-          <span class="mid">${bookOf().name}</span>
+          <span class="mid">${S.sessionMode === 'wrong' ? '<span class="wb-mode-tag">错题专项复习</span>' : bookOf().name}</span>
           <span class="idx">${S.qi+1} / ${S.session.length}</span>
         </div>
         <div class="study-bar"><i style="width:${pct}%"></i></div>
@@ -1520,7 +1648,7 @@ function viewArchive(){
         <span class="sgcy-chip">陪伴：${cur().name}</span>
         <span class="sgcy-chip">心情 ${S.mood} · 饱食 ${S.hunger}</span>
         <span class="sgcy-chip">词书：${(BOOKS[S.book]||{}).name || S.book}</span>
-        <span class="sgcy-chip">错题 ${S.wrongList.length} 个</span>
+        <button class="sgcy-chip" style="cursor:pointer" data-act="wrong" title="点击打开错题本">错题 ${S.wrongList.length} 个 ›</button>
         <span class="sgcy-chip">剧情：${(MEMBERS.find(m=>m.id===S.storyId)||cur()).name} · 第${(S.chIdx||0)+1}章 第${(S.line||0)+1}句</span>
       </div>
       <div class="sgcy-btns">
@@ -1567,7 +1695,7 @@ function viewArchive(){
       ${S.detail?`<div class="detail-grid">
         <div class="row"><span>初次接触</span><b>${S.todayNew} 词</b></div>
         <div class="row"><span>首次掌握</span><b>${S.learned} 词</b></div>
-        <div class="row"><span>有效复习</span><b>0 词</b></div>
+        <div class="row"><span>有效复习</span><b>${S.reviewed || 0} 词</b></div>
         <div class="row"><span>学习时长</span><b>${S.todayMinutes} 分钟</b></div>
         <div class="row"><span>客观正确率</span><b>${Math.round((S.total?S.correct/S.total:0)*100)}% · ${S.correct}/${S.total} 题</b></div>
         <div class="row"><span>翻卡自评</span><b>认识 16 · 模糊 6 · 不认识 8</b></div>
@@ -1592,7 +1720,7 @@ function viewArchive(){
         <div class="detail-grid">
           <div class="row"><span>初次接触</span><b>${S.todayNew} 词</b></div>
           <div class="row"><span>首次掌握</span><b>${S.learned} 词</b></div>
-          <div class="row"><span>有效复习</span><b>0 词</b></div>
+          <div class="row"><span>有效复习</span><b>${S.reviewed || 0} 词</b></div>
           <div class="row"><span>学习时长</span><b>${S.todayMinutes} 分钟</b></div>
           <div class="row"><span>客观正确率</span><b>${Math.round((S.total?S.correct/S.total:0)*100)}% · ${S.correct}/${S.total} 题</b></div>
           <div class="row"><span>翻卡自评</span><b>认识 16 · 模糊 6 · 不认识 8</b></div>
@@ -1703,7 +1831,9 @@ document.addEventListener('click', (e)=>{
   }
 
   if(act === 'start'){
-    if(!S.session || S.qi >= S.session.length){ S.session = newSession(20); S.qi = 0; }
+    if(!S.session || S.qi >= S.session.length || S.sessionMode === 'wrong'){
+      S.session = newSession(20); S.qi = 0; S.sessionMode = 'normal';
+    }
     S.picked = null; lastJudge = '';
     save(); go('study'); return;
   }
@@ -1714,22 +1844,34 @@ document.addEventListener('click', (e)=>{
     const i = Number(el.dataset.i);
     S.picked = i;
     S.total += 1;
+    const curWord = wordOf(item)[0];
     if(i === item.ans){
       S.correct += 1; S.coins += 1;
       S.learned += 1; S.todayNew += 1;
       if(Math.random() < 0.28){ S.cards += 1; S.cardToday += 1; }
       lastJudge = 'ok';
+      const wIdx = S.wrongList.findIndex(x => String(x).toLowerCase() === String(curWord).toLowerCase());
+      if(wIdx !== -1){
+        S.wrongList.splice(wIdx, 1);
+        S.reviewed = (S.reviewed || 0) + 1;
+        toast(`已掌握「${curWord}」，已自动移出错题本 ✓`, 2000);
+      }
     }else{
       lastJudge = 'bad';
-      const w = wordOf(item)[0];
-      if(!S.wrongList.includes(w)) S.wrongList.push(w);
+      if(!S.wrongList.some(x => String(x).toLowerCase() === String(curWord).toLowerCase())){
+        S.wrongList.push(curWord);
+      }
     }
     save(); route();
     setTimeout(()=>{
       S.qi += 1; S.picked = null; lastJudge = '';
       if(S.qi >= S.session.length){
-        S.session = newSession(20); S.qi = 0;
-        save(); go('home'); toast('本轮 20 词完成，已存档 ✓');
+        const wasWrong = S.sessionMode === 'wrong';
+        S.sessionMode = 'normal';
+        S.session = wasWrong ? null : newSession(20);
+        S.qi = 0;
+        save(); go('home');
+        toast(wasWrong ? `错题专项复习完成！剩余待巩固 ${S.wrongList.length} 词 ✓` : '本轮 20 词完成，已存档 ✓', 2600);
       }else{ save(); route(); }
     }, 1150);
     return;
@@ -1793,15 +1935,101 @@ document.addEventListener('click', (e)=>{
     return;
   }
   if(act === 'wrong'){
-    if(!S.wrongList.length){ toast('错题本是空的，继续保持'); return; }
-    toast('错题本：' + S.wrongList.slice(-4).join(' / '));
+    wrongModalOpen = true;
+    wrongClearArmed = false;
+    renderWrongModal();
+    return;
+  }
+  if(act === 'closeWrong'){
+    wrongModalOpen = false;
+    wrongClearArmed = false;
+    renderWrongModal();
+    return;
+  }
+  if(act === 'closeWrongMask'){
+    if(e.target === el){
+      wrongModalOpen = false;
+      wrongClearArmed = false;
+      renderWrongModal();
+    }
+    return;
+  }
+  if(act === 'rmWrong'){
+    const targetWord = el.dataset.word || '';
+    const before = S.wrongList.length;
+    S.wrongList = S.wrongList.filter(x => x !== targetWord);
+    if(S.wrongList.length < before){
+      S.reviewed = (S.reviewed || 0) + 1;
+      save();
+      const sy = window.scrollY;
+      route();
+      window.scrollTo({top: sy, behavior: 'instant'});
+      renderWrongModal();
+      toast(`已将「${targetWord}」标为已掌握并移出错题本 ✓`, 2000);
+    }
+    return;
+  }
+  if(act === 'clearWrong'){
+    if(!wrongClearArmed){
+      wrongClearArmed = true;
+      renderWrongModal();
+      toast('再次点击「确认清空」即可清空全部错题', 2200);
+      return;
+    }
+    S.wrongList = [];
+    wrongClearArmed = false;
+    save();
+    const sy = window.scrollY;
+    route();
+    window.scrollTo({top: sy, behavior: 'instant'});
+    renderWrongModal();
+    toast('错题本已清空 ✓', 2000);
+    return;
+  }
+  if(act === 'studyWrong'){
+    const sess = newWrongSession();
+    if(!sess.length){
+      toast('当前错题本里没有可测验的内置词库单词', 2400);
+      return;
+    }
+    wrongModalOpen = false;
+    wrongClearArmed = false;
+    renderWrongModal();
+    S.session = sess;
+    S.sessionMode = 'wrong';
+    S.qi = 0;
+    S.picked = null;
+    lastJudge = '';
+    save();
+    go('study');
+    route();
+    toast(`开始错题专项复习（共 ${sess.length} 词），答对自动移出！`, 2600);
+    return;
+  }
+  if(act === 'wrongToSgcy'){
+    wrongModalOpen = false;
+    wrongClearArmed = false;
+    renderWrongModal();
+    go('archive');
+    toast('点击「一键复制存档码」即可把错题本同步给手机豆包', 2800);
+    return;
+  }
+  if(act === 'wrongGoStudy'){
+    wrongModalOpen = false;
+    wrongClearArmed = false;
+    renderWrongModal();
+    if(!S.session || S.qi >= S.session.length || S.sessionMode === 'wrong'){
+      S.session = newSession(20); S.qi = 0; S.sessionMode = 'normal';
+    }
+    S.picked = null; lastJudge = '';
+    save(); go('study');
     return;
   }
   if(act === 'changeBook' || act === 'pickBook'){
     const keys = Object.keys(BOOKS);
     const b = act === 'pickBook' ? el.dataset.b : keys[(keys.indexOf(S.book)+1) % keys.length];
     if(!BOOKS[b]) return;
-    S.book = b; S.session = null; S.qi = 0; S.picked = null; save(); route();
+    S.book = b; S.session = null; S.sessionMode = 'normal'; S.qi = 0; S.picked = null; save(); route();
     toast('已切换到 ' + BOOKS[b].name);
     return;
   }
@@ -1861,6 +2089,9 @@ document.addEventListener('click', (e)=>{
 
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape' && wrongModalOpen){
+    wrongModalOpen = false; wrongClearArmed = false; renderWrongModal(); return;
+  }
   if(VIEW === 'story'){
     if(e.key === 'ArrowRight'){ document.querySelector('[data-act="nextLine"]')?.click(); }
     if(e.key === 'ArrowLeft'){ document.querySelector('[data-act="prevLine"]')?.click(); }

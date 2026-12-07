@@ -19,8 +19,8 @@ Inside 「学习档案」 (`viewArchive`), users can export and restore their fu
 
 ## File Manifest & SHA-256 Checksums
 
-- `index.html` (`6,325,358` bytes) — **Latest Live Version** (v2 + SGCY Save Code module in 「学习档案」).
-  - SHA-256: `8cde3e8b0b877b3015783efb765d32ad918680b84795fc432a136ed88fe3028d`
+- `index.html` (`6,336,008` bytes) — **Latest Live Version** (v2 + SGCY Save Code module in 「学习档案」 + interactive Wrong-Word Book modal & targeted review mode).
+  - SHA-256: `10ed136ccaa1fbbc7f468bde22ca2e367d2eff7defa6e822783c69f5679d6710`
 - `versions/v2-2026-12-07-lmciyu.html` (`6,316,145` bytes) — Original v2 snapshot archive (2026-12-07).
   - SHA-256: `951fd6dd764cda851bfbbd9db8f60c9eb22e2fff8acdf3b81da1f8778e8c9e97`
 - `versions/v1-2026-12-06-shiguangciyu.html` (`7,099,599` bytes) — Original v1 classic archive (2026-12-06, 8 characters, 70 chapters).
