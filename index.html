@@ -485,7 +485,20 @@ ul{margin:0;padding:0;list-style:none}
 .tab.on .dot{opacity:1}
 
 /* ========== 提示条 ========== */
-.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:rgba(31,42,55,.92);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.28s;z-index:90}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:rgba(31,42,55,.92);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.28s;z-index:90;max-width:min(92vw,460px);text-align:center;line-height:1.5}
+/* ========== SGCY 存档码模块 ========== */
+.sgcy-card{border:1px solid var(--line)}
+.sgcy-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--cream-2);border:1px solid #ecd9ad;color:#7a5b24;font-size:11.5px;font-weight:500}
+.sgcy-desc{font-size:12.5px;color:var(--ink2);line-height:1.65;margin-top:2px}
+.sgcy-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sgcy-chip{font-size:11.5px;color:var(--navy);background:#f3f7fc;border:1px solid var(--line-soft);padding:4px 10px;border-radius:10px}
+.sgcy-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sgcy-btns .btn{flex:1 1 220px;height:42px;font-size:13.5px;padding:0 16px}
+.sgcy-panel{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.sgcy-input{width:100%;min-height:76px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#f8fafd;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical;outline:none;transition:border-color .18s,background .18s}
+.sgcy-input:focus{border-color:var(--navy);background:#fff}
+.sgcy-panel-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sgcy-code-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f5f9fd;border:1px dashed var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--navy);word-break:break-all;user-select:all;max-height:84px;overflow:auto}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ========== 响应式 ========== */
@@ -1039,12 +1052,113 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
-function toast(msg){
+function toast(msg, ms=1600){
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('on');
   clearTimeout(t._t);
-  t._t = setTimeout(()=>t.classList.remove('on'), 1600);
+  t._t = setTimeout(()=>t.classList.remove('on'), ms);
+}
+
+/* ---------- SGCY 存档码编码 / 解码（SGCY- + UTF-8 Base64 JSON） ---------- */
+let sgcyLastCode = '';
+let sgcyShowRestore = false;
+
+function sgcyToB64(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for(let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function sgcyFromB64(b64){
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+  const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+  const bin = atob(norm + pad);
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function encodeSgcyCode(){
+  const payload = {
+    v: 2,
+    member: S.member,
+    mood: S.mood,
+    hunger: S.hunger,
+    book: S.book,
+    coins: S.coins,
+    cards: S.cards,
+    learned: S.learned,
+    todayNew: S.todayNew,
+    target: S.target,
+    minutes: S.minutes,
+    todayMinutes: S.todayMinutes,
+    correct: S.correct,
+    total: S.total,
+    cardToday: S.cardToday,
+    wrongList: Array.isArray(S.wrongList) ? S.wrongList : [],
+    dress: S.dress,
+    read: S.read && typeof S.read === 'object' ? S.read : {},
+    storyId: S.storyId,
+    chIdx: Number.isFinite(Number(S.chIdx)) ? Number(S.chIdx) : 0,
+    line: Number.isFinite(Number(S.line)) ? Number(S.line) : 0,
+    showChapters: Boolean(S.showChapters)
+  };
+  return 'SGCY-' + sgcyToB64(JSON.stringify(payload));
+}
+function decodeSgcyCode(raw){
+  const text = String(raw || '').trim();
+  const m = text.match(/SGCY-([A-Za-z0-9+/=_-]+)/i);
+  if(!m) throw new Error('未检测到有效的 SGCY- 存档码');
+  const jsonStr = sgcyFromB64(m[1]);
+  const data = JSON.parse(jsonStr);
+  if(!data || typeof data !== 'object' || Array.isArray(data)){
+    throw new Error('存档码内容格式异常');
+  }
+  return data;
+}
+function applySgcyState(data){
+  const base = defaultState();
+  const next = Object.assign({}, base);
+  const numKeys = ['coins','cards','hunger','mood','learned','todayNew','target','minutes','todayMinutes','correct','total','cardToday','line','chIdx'];
+  for(const k of numKeys){
+    if(data[k] !== undefined && Number.isFinite(Number(data[k]))) next[k] = Number(data[k]);
+  }
+  if(typeof data.member === 'string' && MEMBERS.some(m=>m.id === data.member)) next.member = data.member;
+  if(typeof data.book === 'string' && BOOKS[data.book]) next.book = data.book;
+  if(typeof data.dress === 'string' && data.dress) next.dress = data.dress;
+  if(typeof data.storyId === 'string' && MEMBERS.some(m=>m.id === data.storyId)) next.storyId = data.storyId;
+  if(Array.isArray(data.wrongList)){
+    next.wrongList = [...new Set(data.wrongList.map(w=>String(w||'').trim()).filter(Boolean))];
+  }
+  if(data.read && typeof data.read === 'object' && !Array.isArray(data.read)){
+    next.read = Object.assign({}, data.read);
+  }
+  if(typeof data.showChapters === 'boolean') next.showChapters = data.showChapters;
+  next.session = null;
+  next.qi = 0;
+  next.picked = null;
+  next.answer = null;
+  next.toast = '';
+  S = next;
+  save();
+  return S;
+}
+async function copySgcyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  }
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }catch(e){ return false; }
 }
 
 /* ---------- 小工具 ---------- */
@@ -1396,6 +1510,36 @@ function viewArchive(){
       <h1>学习档案</h1>
     </div>
 
+    <div class="card sgcy-card" style="margin-bottom:18px">
+      <div class="sec-head">
+        <h2>SGCY 存档码生成与恢复</h2>
+        <span class="sgcy-tag">豆包云端记忆同步</span>
+      </div>
+      <p class="sgcy-desc">完整打包当前陪伴角色、好感心情、词书、错题本、装扮与剧场章节行号为 <code>SGCY-</code> 标准存档码，跨设备或发给手机豆包随时记忆、抽查错题与续写剧情。</p>
+      <div class="sgcy-summary">
+        <span class="sgcy-chip">陪伴：${cur().name}</span>
+        <span class="sgcy-chip">心情 ${S.mood} · 饱食 ${S.hunger}</span>
+        <span class="sgcy-chip">词书：${(BOOKS[S.book]||{}).name || S.book}</span>
+        <span class="sgcy-chip">错题 ${S.wrongList.length} 个</span>
+        <span class="sgcy-chip">剧情：${(MEMBERS.find(m=>m.id===S.storyId)||cur()).name} · 第${(S.chIdx||0)+1}章 第${(S.line||0)+1}句</span>
+      </div>
+      <div class="sgcy-btns">
+        <button class="btn primary" data-act="sgcyCopy">一键复制存档码（同步给豆包记忆）</button>
+        <button class="btn" data-act="sgcyRestoreBtn">粘贴存档码恢复进度</button>
+      </div>
+      ${sgcyLastCode ? `<div class="sgcy-code-box" title="当前已生成的 SGCY 存档码">${sgcyLastCode}</div>` : ''}
+      ${sgcyShowRestore ? `<div class="sgcy-panel">
+        <textarea class="sgcy-input" id="sgcyInput" placeholder="在此粘贴 SGCY-... 存档码（直接粘贴整段豆包对话也可自动识别）"></textarea>
+        <div class="sgcy-panel-foot">
+          <span class="tiny muted">恢复将覆盖当前浏览器进度，请先确认存档码完整</span>
+          <span style="display:flex;gap:8px">
+            <button class="btn sm" data-act="sgcyCancelRestore">收起</button>
+            <button class="btn primary" style="height:34px;padding:0 16px;font-size:12.5px" data-act="sgcyApply">确认解码并恢复</button>
+          </span>
+        </div>
+      </div>` : ''}
+    </div>
+
     <div class="card" style="margin-bottom:18px">
       <div class="sec-head">
         <h2>我的词书</h2>
@@ -1662,6 +1806,57 @@ document.addEventListener('click', (e)=>{
     return;
   }
   if(act === 'detail'){ S.detail = !S.detail; save(); route(); return; }
+
+  if(act === 'sgcyCopy'){
+    const code = encodeSgcyCode();
+    sgcyLastCode = code;
+    route();
+    copySgcyText(code).then(()=>{
+      toast('已复制存档码！发送给手机豆包即可存入云端记忆、随时抽查错题与续写剧情', 3800);
+    });
+    return;
+  }
+  if(act === 'sgcyRestoreBtn'){
+    const box = document.getElementById('sgcyInput');
+    if(box && box.value.trim()){
+      try{
+        const data = decodeSgcyCode(box.value);
+        applySgcyState(data);
+        sgcyShowRestore = false;
+        sgcyLastCode = '';
+        route();
+        toast(`存档恢复成功！已还原 ${S.wrongList.length} 个错题、${cur().name} 陪伴状态与剧情进度 ✓`, 3400);
+      }catch(err){
+        toast('存档码无效：' + (err && err.message ? err.message : '请检查是否复制完整'), 3000);
+      }
+      return;
+    }
+    sgcyShowRestore = true;
+    route();
+    setTimeout(()=>{ document.getElementById('sgcyInput')?.focus(); }, 30);
+    return;
+  }
+  if(act === 'sgcyApply'){
+    const box = document.getElementById('sgcyInput');
+    const raw = box ? box.value.trim() : '';
+    if(!raw){ toast('请先粘贴 SGCY-... 存档码', 2400); box?.focus(); return; }
+    try{
+      const data = decodeSgcyCode(raw);
+      applySgcyState(data);
+      sgcyShowRestore = false;
+      sgcyLastCode = '';
+      route();
+      toast(`存档恢复成功！已还原 ${S.wrongList.length} 个错题、${cur().name} 陪伴状态与剧情进度 ✓`, 3400);
+    }catch(err){
+      toast('存档码无效：' + (err && err.message ? err.message : '请检查是否复制完整'), 3000);
+    }
+    return;
+  }
+  if(act === 'sgcyCancelRestore'){
+    sgcyShowRestore = false;
+    route();
+    return;
+  }
 });
 
 window.addEventListener('hashchange', route);

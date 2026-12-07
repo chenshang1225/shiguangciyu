@@ -1,70 +1,55 @@
 # 拾光词屿 (Shiguangciyu) — AI Agent Reproduction Guide
 
-> Machine-readable instructions for any AI Agent (Antigravity, Claude Code, Cursor, OpenClaw, Codex, etc.) to cleanly clone, verify, install locally with a desktop shortcut, or re-deploy this single-file offline web app.
+> Machine-readable instructions for any AI Agent (Antigravity, Claude Code, Cursor, OpenClaw, Codex, Doubao, etc.) to cleanly clone, verify, install locally with a desktop shortcut, sync `SGCY-` save codes, or re-deploy this single-file offline web app.
 
 ## Project Summary
 
 - **Repository**: `https://github.com/chenshang1225/shiguangciyu`
-- **Live GitHub Pages (v2 latest)**: `https://chenshang1225.github.io/shiguangciyu/`
-- **Live GitHub Pages (v1 classic)**: `https://chenshang1225.github.io/shiguangciyu/versions/v1-2026-12-06-shiguangciyu.html`
-- **Architecture**: Zero-backend, zero-build, single-file native HTML/CSS/JS web app with embedded Base64 artwork, built-in vocabulary banks, interactive story chapters, and browser `localStorage` persistence. No Node.js, Python, or database is required to run the app.
-- **Privacy**: All third-party platform telemetry scripts have been stripped; the HTML runs 100% offline.
+- **Live GitHub Pages (latest with SGCY Save Code)**: `https://chenshang1225.github.io/shiguangciyu/`
+- **Live GitHub Pages (v1 classic archive)**: `https://chenshang1225.github.io/shiguangciyu/versions/v1-2026-12-06-shiguangciyu.html`
+- **Architecture**: Zero-backend, zero-build, single-file native HTML/CSS/JS web app with embedded Base64 artwork, built-in vocabulary banks, interactive story chapters, browser `localStorage` persistence, and built-in `SGCY-` Base64 JSON save-code export/import inside the 「学习档案」 view.
+- **Content Integrity**: All original characters (`MEMBERS`), embedded Base64 artwork, story scripts, vocabulary banks, and visual theme are 100% preserved. Third-party platform telemetry scripts have been stripped so the HTML runs 100% offline.
+
+## SGCY Save Code Format (`SGCY-` + UTF-8 Base64 JSON)
+
+Inside 「学习档案」 (`viewArchive`), users can export and restore their full progress using `SGCY-<Base64>`:
+- Encoding: `SGCY-` + standard Base64 of UTF-8 JSON object containing:
+  - `v` (number, `2`), `member`, `mood`, `hunger`, `book`, `coins`, `cards`, `learned`, `todayNew`, `target`, `minutes`, `todayMinutes`, `correct`, `total`, `cardToday`, `wrongList` (string[]), `dress`, `read` (object), `storyId`, `chIdx`, `line`, `showChapters`.
+- Decoding: Accepts either a standalone `SGCY-...` code or a full chat reply containing `SGCY-...` (automatically extracts the `SGCY-[A-Za-z0-9+/=_-]+` token, handles standard & URL-safe Base64, restores all fields to `localStorage`).
 
 ## File Manifest & SHA-256 Checksums
 
-- `index.html` (`6,316,145` bytes) — **v2 Latest (`lm词屿 · WORDS & STARS`)**, high school + CET-4/6 vocabulary banks, 3 character themes (`橹穆` / `王橹杰` / `穆祉丞`).
+- `index.html` (`6,325,358` bytes) — **Latest Live Version** (v2 + SGCY Save Code module in 「学习档案」).
+  - SHA-256: `8cde3e8b0b877b3015783efb765d32ad918680b84795fc432a136ed88fe3028d`
+- `versions/v2-2026-12-07-lmciyu.html` (`6,316,145` bytes) — Original v2 snapshot archive (2026-12-07).
   - SHA-256: `951fd6dd764cda851bfbbd9db8f60c9eb22e2fff8acdf3b81da1f8778e8c9e97`
-- `versions/v2-2026-12-07-lmciyu.html` (`6,316,145` bytes) — Exact archive copy of v2.
-  - SHA-256: `951fd6dd764cda851bfbbd9db8f60c9eb22e2fff8acdf3b81da1f8778e8c9e97`
-- `versions/v1-2026-12-06-shiguangciyu.html` (`7,099,599` bytes) — **v1 Classic (`拾光词屿 · WORDS & STARS`)**, 8 character themes, 70 story chapters, extra views (`米爆的小屋`, `心动剧场`).
+- `versions/v1-2026-12-06-shiguangciyu.html` (`7,099,599` bytes) — Original v1 classic archive (2026-12-06, 8 characters, 70 chapters).
   - SHA-256: `cb771010103a5b8881f606e12e23073c89b63dc0e42706263ab3951f4ae9d09b`
-- `scripts/install.ps1` — Windows local installer (deploys active app + full version archive + Desktop shortcut `拾光词屿.lnk`).
+- `scripts/install.ps1` — Windows local installer (deploys latest `index.html` + full version archive + Desktop shortcut `拾光词屿.lnk`).
 - `scripts/install.sh` — macOS / Linux local installer.
 
 ## Workflow 1: Reproduce Locally on User's Computer
 
 ### Windows (PowerShell)
 
-1. Clone the repository to a temporary or workspace folder (or download raw files if `git` is unavailable):
-   ```powershell
-   git clone https://github.com/chenshang1225/shiguangciyu.git "$env:TEMP\shiguangciyu-src"
-   ```
-2. Run the bundled Windows installer (defaults to `D:\Apps` if drive `D:` exists, otherwise `$env:USERPROFILE\Apps`; defaults to `v2`, pass `-Version v1` to activate v1):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File "$env:TEMP\shiguangciyu-src\scripts\install.ps1"
-   ```
-3. Verify the installation:
-   - Active HTML exists at `<TargetRoot>\shiguangciyu\拾光词屿.html`
-   - Full archive exists at `<TargetRoot>\shiguangciyu_全部版本\` (`版本1_初版_2026-12-06.html`, `版本2_最新体验版_2026-12-07.html`, `当前部署版_最新体验版.html`)
-   - Desktop shortcut exists at `<Desktop>\拾光词屿.lnk` pointing to `<TargetRoot>\shiguangciyu\拾光词屿.html`
-4. Report the installed paths to the user and note they can double-click `拾光词屿.lnk` on the Desktop to open it in their default browser.
+```powershell
+git clone https://github.com/chenshang1225/shiguangciyu.git "$env:TEMP\shiguangciyu-src"
+powershell -ExecutionPolicy Bypass -File "$env:TEMP\shiguangciyu-src\scripts\install.ps1"
+```
+
+- Installs active HTML to `D:\Apps\shiguangciyu\拾光词屿.html` (or `%USERPROFILE%\Apps\shiguangciyu\拾光词屿.html` if `D:\` is absent).
+- Installs full archives to `D:\Apps\shiguangciyu_全部版本\`.
+- Creates Desktop shortcut `拾光词屿.lnk`. Pass `-Version v1` to activate v1 instead.
 
 ### macOS / Linux (Bash)
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/chenshang1225/shiguangciyu.git /tmp/shiguangciyu-src
-   ```
-2. Run the bundled installer (installs to `~/Apps/shiguangciyu/` and `~/Apps/shiguangciyu_全部版本/`, creates a Desktop launcher):
-   ```bash
-   bash /tmp/shiguangciyu-src/scripts/install.sh
-   ```
-   (Pass `--version v1` if the user wants v1 as the active version.)
+```bash
+git clone https://github.com/chenshang1225/shiguangciyu.git /tmp/shiguangciyu-src
+bash /tmp/shiguangciyu-src/scripts/install.sh
+```
 
 ## Workflow 2: Deploy to User's Own GitHub Pages
 
-1. Ask the user to confirm their target GitHub repository name (e.g. `shiguangciyu`). Never ask for or store a password; use the user's existing `gh` CLI auth or user-authorized git push.
-2. Clone `https://github.com/chenshang1225/shiguangciyu.git`, remove `.git`, initialize a fresh repo, and push `index.html`, `versions/`, `scripts/`, `README.md`, and `llms.txt` to the user's repo `main` branch.
-3. Enable GitHub Pages on branch `main`, folder `/` (root).
-4. Verify `https://<USER>.github.io/<REPO>/` returns HTTP 200.
-
-## Workflow 3: Customizing the Single-File App
-
-All app logic lives in the final `<script>` block of `index.html` (and `versions/*.html`). Key comment-delimited sections inside the script:
-- `/* ---------- 数据：成员与心动剧场 ---------- */` — `MEMBERS` array (names, theme colors `c1`, `c2`, `accent`, `deep`, `veil`, `ink`)
-- `/* ---------- 数据：词库（高中必备·示例 125 词） ---------- */` and `/* ---------- 词库：四六级 / 大学英语 ---------- */` — vocabulary entries
-- `/* ---------- 数据：故事章节 ---------- */` and `/* ---------- 数据：故事场景图 ---------- */` — story text and embedded images
-- `/* ---------- 状态 ---------- */` — `localStorage` persistence helpers
-- `/* ---------- 视图 1..7 ---------- */` — view renderers (`route()` entrypoint at bottom)
-
-After editing, verify JavaScript syntax before delivering (extract `<script>` content and test with `new Function(code)` in Node.js).
+1. Clone `https://github.com/chenshang1225/shiguangciyu.git`, remove `.git`, initialize a fresh repo, and push to the user's own GitHub repo `main` branch.
+2. Enable GitHub Pages on branch `main`, folder `/` (root).
+3. Verify `https://<USER>.github.io/<REPO>/` returns HTTP 200.

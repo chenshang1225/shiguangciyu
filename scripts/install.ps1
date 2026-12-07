@@ -8,11 +8,13 @@ $ErrorActionPreference = "Stop"
 
 # Determine repository root (parent of scripts/)
 $RepoRoot = Split-Path -Parent $PSScriptRoot
+$LatestSrc = Join-Path $RepoRoot "index.html"
 $V2Src = Join-Path $RepoRoot "versions\v2-2026-12-07-lmciyu.html"
 $V1Src = Join-Path $RepoRoot "versions\v1-2026-12-06-shiguangciyu.html"
-if (-not (Test-Path $V2Src)) { $V2Src = Join-Path $RepoRoot "index.html" }
+if (-not (Test-Path $LatestSrc)) { $LatestSrc = $V2Src }
+if (-not (Test-Path $V2Src)) { $V2Src = $LatestSrc }
 
-if (-not (Test-Path $V2Src)) { throw "Missing v2 HTML file at $V2Src" }
+if (-not (Test-Path $LatestSrc)) { throw "Missing latest HTML file at $LatestSrc" }
 if (-not (Test-Path $V1Src)) { throw "Missing v1 HTML file at $V1Src" }
 
 # Pick target root: prefer D:\Apps if D:\ exists, else %USERPROFILE%\Apps
@@ -38,7 +40,7 @@ $ArchCur = Join-Path $ArchiveDir "当前部署版_最新体验版.html"
 Copy-Item -Force -Path $V1Src -Destination $ArchV1
 Copy-Item -Force -Path $V2Src -Destination $ArchV2
 
-$ActiveSrc = if ($Version -eq "v1") { $V1Src } else { $V2Src }
+$ActiveSrc = if ($Version -eq "v1") { $V1Src } else { $LatestSrc }
 Copy-Item -Force -Path $ActiveSrc -Destination $ArchCur
 
 # Copy README for reference

@@ -1,15 +1,49 @@
 # 拾光词屿 · Shiguangciyu (WORDS & STARS)
 
 > **纯前端单文件 · 零后端 · 完全离线可玩的沉浸式单词记忆 & 互动剧情 Web App**  
-> 所有页面样式、原生 JS、立绘场景图（Base64 内嵌）、词库与剧情均打包在单个 HTML 文件中，学习进度通过浏览器 `localStorage` 本地自动存档，双击即可运行。
+> 所有页面样式、原生 JS、明星角色立绘与场景图（Base64 内嵌）、词库与剧场剧情均打包在单个 HTML 文件中，学习进度通过浏览器 `localStorage` 本地自动存档，并内置 **`SGCY-` 存档码系统**，可直接同步给手机豆包作为云端记忆、随时抽查错题与续写剧情。
 
 ---
 
 ## 🌐 在线直接体验（GitHub Pages）
 
-- **最新体验版（v2 · lm词屿）**：https://chenshang1225.github.io/shiguangciyu/
-- **初版经典版（v1 · 拾光词屿）**：https://chenshang1225.github.io/shiguangciyu/versions/v1-2026-12-06-shiguangciyu.html
+- **最新体验版（v2 · 含 SGCY 存档码云端记忆同步）**：https://chenshang1225.github.io/shiguangciyu/
+- **初版经典留底（v1 · 拾光词屿 8 角色版）**：https://chenshang1225.github.io/shiguangciyu/versions/v1-2026-12-06-shiguangciyu.html
 - **AI Agent 复刻指南**：https://chenshang1225.github.io/shiguangciyu/llms.txt
+
+---
+
+## 📱 手机豆包游玩 & SGCY 存档码云端记忆同步用法
+
+由于单文件网页的默认进度保存在当前浏览器的 `localStorage` 里，换手机、清缓存或在微信/豆包内置浏览器打开时容易丢进度。现在只需通过「学习档案」里的 **SGCY 存档码** 即可零门槛打通 **手机网页 + 豆包云端记忆**：
+
+### 1️⃣ 手机端打开游玩
+- 直接在手机浏览器或手机豆包里打开在线网址：https://chenshang1225.github.io/shiguangciyu/
+- 正常背单词、积累错题、培养角色好感与解锁剧场剧情，所有内容 100% 保留原版明星角色、立绘、剧场剧情与词库。
+
+### 2️⃣ 一键复制存档码，存入手机豆包云端记忆
+1. 点击底部导航栏进入 **「学习档案」**；
+2. 在顶部的 **【SGCY 存档码生成与恢复】** 卡片中，点击 **【一键复制存档码（同步给豆包记忆）】**；
+3. 页面会自动生成 `SGCY-...` 标准存档码并复制到剪贴板，弹出提示：  
+   > *“已复制存档码！发送给手机豆包即可存入云端记忆、随时抽查错题与续写剧情”*
+4. 打开手机豆包，把刚复制的 `SGCY-...` 直接发给豆包，例如搭配一句：
+   ```text
+   这是我最新的《拾光词屿》存档码，请帮我解码并存入长期记忆：
+   1. 记住我当前的陪伴角色、好感心情、词书和剧情进度；
+   2. 随时抽查我错题本（wrongList）里的单词；
+   3. 接着我当前的章节和句号，用对应角色口吻帮我续写互动剧情！
+
+   SGCY-...（粘贴你的存档码）
+   ```
+
+### 3️⃣ 换设备 / 清缓存后，一键恢复全部进度
+1. 从手机豆包聊天记录里复制你之前存好的 `SGCY-...` 存档码（**直接复制整段包含存档码的豆包回复也可以，网页会自动精准提取 `SGCY-...`**）；
+2. 在网页进入 **「学习档案」** → 点击 **【粘贴存档码恢复进度】** → 粘贴后点击 **【确认解码并恢复】**；
+3. 立刻还原你的全部 **错题本（`wrongList`）、陪伴角色与好感心情（`member` / `mood` / `hunger`）、装扮（`dress`）、词书与学习统计（`book` / `learned` / `coins` / `cards`）以及剧场章节与句号进度（`storyId` / `chIdx` / `line` / `read`）**。
+
+### 🔍 SGCY 存档码技术规范（供豆包 / 任意 AI 解码）
+- 格式：`SGCY-` + UTF-8 JSON 的标准 Base64 编码（兼容标准 Base64 与 URL-Safe Base64）。
+- 完整包含字段：`v`、`member`、`mood`、`hunger`、`book`、`coins`、`cards`、`learned`、`todayNew`、`target`、`minutes`、`todayMinutes`、`correct`、`total`、`cardToday`、`wrongList`、`dress`、`read`、`storyId`、`chIdx`、`line`、`showChapters`。
 
 ---
 
@@ -17,36 +51,34 @@
 
 | 路径 | 版本 | 大小 | 说明 |
 |---|---|---|---|
-| `index.html` | **v2 最新体验版**（默认入口） | ~6.02 MB | **lm词屿 · WORDS & STARS**：包含星光大厅、自习室、故事阅读、学习档案、收藏册；内置高中必备词库 + 四六级/大学英语词库（角色：橹穆 / 王橹杰 / 穆祉丞） |
-| `versions/v2-2026-12-07-lmciyu.html` | **v2 留底备份**（2026-12-07） | ~6.02 MB | 与 `index.html` 一致，方便历史留底与版本切换 |
-| `versions/v1-2026-12-06-shiguangciyu.html` | **v1 初版留底**（2026-12-06） | ~6.77 MB | **拾光词屿 · WORDS & STARS**：8 角色版本，含星光大厅、自习室、米爆的小屋、心动剧场、70 章故事阅读、学习档案、收藏册 |
-| `scripts/install.ps1` | Windows 一键复刻脚本 | — | 自动部署全部版本到本地目录并创建桌面快捷方式 `拾光词屿.lnk` |
-| `scripts/install.sh` | macOS / Linux 一键复刻脚本 | — | 自动部署全部版本到本地目录并创建桌面启动快捷方式 |
+| `index.html` | **当前最新线上版**（默认入口） | ~6.03 MB | 在原 v2 体验版基础上 100% 保留所有角色/立绘/剧情/词库，新增 **学习档案【SGCY 存档码生成与恢复】** 模块 |
+| `versions/v2-2026-12-07-lmciyu.html` | **v2 原始留底**（2026-12-07） | ~6.02 MB | 原始 v2 体验版历史快照留底 |
+| `versions/v1-2026-12-06-shiguangciyu.html` | **v1 初版留底**（2026-12-06） | ~6.77 MB | 原始 v1 8 角色完整版留底（含 70 章故事 / 米爆小屋 / 心动剧场） |
+| `scripts/install.ps1` | Windows 一键复刻脚本 | — | 自动部署最新 `index.html` + 全部历史版本到本地目录并建桌面快捷方式 `拾光词屿.lnk` |
+| `scripts/install.sh` | macOS / Linux 一键复刻脚本 | — | 自动部署最新 `index.html` + 全部历史版本到本地目录并建桌面启动方式 |
 | `llms.txt` | AI Agent 复刻规范 | — | 供任意 AI Agent 自动读取、拉取、安装与二次开发的结构化指南 |
-
-> 隐私与纯净说明：入库版本已彻底剥离原导出环境附加的第三方统计埋点与评论悬浮框脚本，保留 100% 原始界面、内嵌图片、词库与交互逻辑，纯离线零外部依赖。
 
 ---
 
 ## 🤖 用 AI Agent 一键完整复刻（推荐）
 
-支持 **Antigravity / OpenClaw / Claude Code / Cursor / Codex / Windsurf** 等任意具备终端或文件工具的 AI Agent。直接复制下面任意一段提示词发给你的 Agent 即可：
+支持 **Antigravity / OpenClaw / Claude Code / Cursor / Codex / Windsurf** 等任意 AI Agent，直接复制下面提示词发给你的 Agent 即可：
 
 ### 场景 A：复刻到自己电脑本地 + 自动建桌面快捷方式
 
 ```text
-请先阅读 https://raw.githubusercontent.com/chenshang1225/shiguangciyu/main/llms.txt ，然后帮我把仓库 https://github.com/chenshang1225/shiguangciyu 完整复刻到我电脑本地（包含 v1 和 v2 全部历史版本留底，默认部署 v2 最新体验版），并在桌面创建「拾光词屿」快捷方式，让我双击就能直接打开使用。完成后告诉我安装路径和打开方式。
+请先阅读 https://raw.githubusercontent.com/chenshang1225/shiguangciyu/main/llms.txt ，然后帮我把仓库 https://github.com/chenshang1225/shiguangciyu 完整复刻到我电脑本地（包含全部历史版本留底，默认部署带 SGCY 存档码的最新体验版），并在桌面创建「拾光词屿」快捷方式，让我双击就能直接打开使用。完成后告诉我安装路径和打开方式。
 ```
 
 ### 场景 B：复刻并部署成自己的在线网站（GitHub Pages）
 
 ```text
-请先阅读 https://raw.githubusercontent.com/chenshang1225/shiguangciyu/main/llms.txt ，帮我把 https://github.com/chenshang1225/shiguangciyu 复刻到我自己的 GitHub 仓库并开启 GitHub Pages，让我和朋友可以直接通过网址在线打开，同时保留 v1 和 v2 两个版本。
+请先阅读 https://raw.githubusercontent.com/chenshang1225/shiguangciyu/main/llms.txt ，帮我把 https://github.com/chenshang1225/shiguangciyu 复刻到我自己的 GitHub 仓库并开启 GitHub Pages，让我和朋友可以直接通过网址在线打开，同时保留所有历史版本。
 ```
 
 ---
 
-## 💻 手动一键本地安装（无需 AI 也可执行）
+## 💻 手动一键本地安装
 
 ### Windows (PowerShell)
 
@@ -57,11 +89,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
 
 默认目录结构（若无 `D:` 盘会自动回落到 `%USERPROFILE%\Apps`）：
-- 当前运行版：`D:\Apps\shiguangciyu\拾光词屿.html`
+- 当前运行版：`D:\Apps\shiguangciyu\拾光词屿.html`（含 SGCY 存档码）
 - 全部历史版本留底：`D:\Apps\shiguangciyu_全部版本\`
-- 桌面快捷方式：`拾光词屿.lnk`（双击直接用默认浏览器打开）
+- 桌面快捷方式：`拾光词屿.lnk`
 
-如需切换安装 **v1 初版** 到当前运行版：
+如需切换安装 **v1 初版**：
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v1
 ```
@@ -73,21 +105,3 @@ git clone https://github.com/chenshang1225/shiguangciyu.git
 cd shiguangciyu
 bash ./scripts/install.sh
 ```
-
-切换安装 **v1 初版**：
-```bash
-bash ./scripts/install.sh --version v1
-```
-
----
-
-## 🛠️ 二次开发 / 魔改提示
-
-本应用为单文件原生 HTML（无构建工具、无需 `npm install`），核心代码模块均在最后一个 `<script>` 标签中，按注释分段清晰：
-- `MEMBERS`：角色与主题应援色配置
-- 词库数据：高中必备词库、四六级 / 大学英语词库
-- 故事章节 & 场景图（内嵌 Base64，纯离线可用）
-- 状态与本地存储：`localStorage` 自动保存学习记录与收藏
-- 视图渲染函数：星光大厅 / 自习室 / 故事阅读 / 学习档案 / 收藏册
-
-修改完 `index.html` 后直接刷新浏览器即可生效。

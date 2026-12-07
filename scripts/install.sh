@@ -25,9 +25,11 @@ done
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
+LATEST_SRC="${REPO_ROOT}/index.html"
 V2_SRC="${REPO_ROOT}/versions/v2-2026-12-07-lmciyu.html"
 V1_SRC="${REPO_ROOT}/versions/v1-2026-12-06-shiguangciyu.html"
-[[ -f "${V2_SRC}" ]] || V2_SRC="${REPO_ROOT}/index.html"
+[[ -f "${LATEST_SRC}" ]] || LATEST_SRC="${V2_SRC}"
+[[ -f "${V2_SRC}" ]] || V2_SRC="${LATEST_SRC}"
 
 ACTIVE_DIR="${TARGET_ROOT}/shiguangciyu"
 ARCHIVE_DIR="${TARGET_ROOT}/shiguangciyu_全部版本"
@@ -40,7 +42,7 @@ cp -f "${V2_SRC}" "${ARCHIVE_DIR}/版本2_最新体验版_2026-12-07.html"
 if [[ "${VERSION}" == "v1" ]]; then
   ACTIVE_SRC="${V1_SRC}"
 else
-  ACTIVE_SRC="${V2_SRC}"
+  ACTIVE_SRC="${LATEST_SRC}"
 fi
 
 ACTIVE_HTML="${ACTIVE_DIR}/拾光词屿.html"
