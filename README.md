@@ -3,6 +3,10 @@
 > **纯前端单文件 · 零后端 · 完全离线可玩的沉浸式单词记忆 & 互动剧情 Web App**  
 > 所有页面样式、原生 JS、明星角色立绘与场景图（Base64 内嵌）、词库与剧场剧情均打包在单个 HTML 文件中，学习进度通过浏览器 `localStorage` 本地自动存档，并内置 **`SGCY-` 存档码系统**，可直接同步给手机豆包作为云端记忆、随时抽查错题与续写剧情。
 
+> **Shiguangciyu (WORDS & STARS)** is a fully offline, single-file web app for immersive English vocabulary learning. The entire app — UI, native JavaScript, artwork, word lists, and interactive story chapters — ships in one HTML file with no backend and no build step. Progress is saved locally in the browser, and a built-in save-code system (`SGCY-…`) lets learners back up and restore their wrong-word list, study stats, and story progress across devices. MIT licensed, with one-click deployment to GitHub Pages, Vercel, Netlify, or Cloudflare Pages, plus an `llms.txt` guide so AI agents can install and extend it automatically.
+>
+> **Live demo:** https://chenshang1225.github.io/shiguangciyu/
+
 ---
 
 ## 🌐 在线直接体验（GitHub Pages）
